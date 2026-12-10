@@ -4,7 +4,7 @@
 // trailing newline) to <MAKEFUN_OUTPUT_DIR|/output>/entry.txt.
 // Node 22, standard library only, no dependencies, no network,
 // no randomness: the same letter on every run.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // The letter itself: one night, one mistake, one rule that stuck.
@@ -19,7 +19,13 @@ if ([...LETTER].length < 1 || [...LETTER].length > 500) {
 
 function writeLetter(dir: string): void {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "entry.txt"), LETTER, "utf8");
+  const file = join(dir, "entry.txt");
+  writeFileSync(file, LETTER, "utf8");
+  // Self-check: read the entry back and confirm the gate still holds
+  // (1-500 characters, not only whitespace) before the run reports success.
+  const written = readFileSync(file, "utf8");  if (written !== LETTER || [...written].length > 500) {
+    throw new Error("entry.txt failed read-back verification");
+  }
 }
 
 const preferred = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
